@@ -89,6 +89,10 @@ const booleanQuery = z.preprocess((value) => {
     return value;
 }, z.boolean().optional());
 
+export const ocrParseSchema = z.object({
+    texto: z.string().max(5000).optional()
+}).passthrough();
+
 export const inventoryQuerySchema = z.object({
     warehouse: z.enum(['Coro', 'Punto Fijo']).optional(),
     almacen: z.enum(['Coro', 'Punto Fijo']).optional(),

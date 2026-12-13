@@ -8,6 +8,7 @@ Bitácora técnica de la capa. Cada cambio termina con una viñeta fechada.
 
 - 2026-12-08 · backend · Se creó el esqueleto del proyecto 07.
 - 2026-12-12 · backend · Migración a `prj07-solar-paraguana-ia` (puerto 18507, base `db_prj07_solar_paraguana`) sobre el scaffold oficial. Se portó el dominio solar: cálculo energético, OCR, cotización, inventario, MCP/Telegram y seeder de 16 equipos. Auth canónica (`firstName/lastName/documentId/passwordHash`) con roles `admin/technician/client`; errores `{ message, code }`; rate limit; `status` + `timestamps` + índices en los modelos.
+- 2026-12-12 · backend · Cierre de consistencia: schemas de usuarios alineados a `admin/technician/client`, roles `teacher` reemplazados por `technician` en rutas, MCP con `role: 'client'`, validación Zod en el body del OCR y en la subida de archivos, y `multer` retirado a favor de `express-fileupload` (un solo parser multipart).
 
 ## Modelos Mongoose
 

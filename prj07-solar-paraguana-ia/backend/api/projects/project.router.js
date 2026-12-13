@@ -8,7 +8,7 @@ import { validateRoles } from '../../middlewares/validate-roles.js';
 export const projectRouter = Router();
 
 projectRouter.use(validateJwt);
-projectRouter.use(validateRoles('admin', 'teacher'));
+projectRouter.use(validateRoles('admin', 'technician'));
 projectRouter.get('/', listProjects);
 projectRouter.get('/:id', getProject);
 projectRouter.post('/', validateFields(createProjectSchema), createProject);

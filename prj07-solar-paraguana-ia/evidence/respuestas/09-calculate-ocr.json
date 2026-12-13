@@ -1,5 +1,5 @@
 {
-  "id": "calc_8ea858f6",
+  "id": "calc_f1955c07",
   "estado": "calculado",
   "status": "ok",
   "consumo": {
@@ -48,7 +48,7 @@
   "localQuote": null,
   "auditoria": {
     "origen": "OCR",
-    "ocrId": "ocr_1d7ce40f",
+    "ocrId": "ocr_c9c3d8ff",
     "constantesUsadas": {
       "hsp": 6,
       "eficienciaGlobal": 0.8,

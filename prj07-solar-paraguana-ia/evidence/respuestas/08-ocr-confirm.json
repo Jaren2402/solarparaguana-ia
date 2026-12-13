@@ -1,11 +1,11 @@
 {
-  "id": "ocr_1d7ce40f",
+  "id": "ocr_c9c3d8ff",
   "estado": "confirmado",
   "camposConfirmados": {
     "potenciaW": 150,
     "horasDia": 24,
     "voltajeV": 120
   },
-  "confirmadoEn": "2026-12-13T02:06:40.382Z",
+  "confirmadoEn": "2026-12-13T02:21:13.995Z",
   "sugerencia": "Ya puede ejecutar POST /api/energy/calculate con origen OCR y este ocrId."
 }

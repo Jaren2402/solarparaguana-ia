@@ -269,7 +269,7 @@ export async function procesarSolicitud(texto, opciones = {}) {
     }
 
     try {
-        const calculo = calcularDimensionamiento(cuerpo, { user: { rol: 'cliente' } });
+        const calculo = calcularDimensionamiento(cuerpo, { user: { role: 'client' } });
         let cotizacion = null;
         let avisoPresupuesto = null;
 
@@ -377,7 +377,7 @@ export async function ejecutarHerramienta(nombre, argumentos = {}, contexto = {}
     const args = argumentos ?? {};
 
     if (nombre === 'calcular') {
-        const opcionesCalculo = { user: { rol: 'cliente' } };
+        const opcionesCalculo = { user: { role: 'client' } };
         try {
             let calculo;
             if (typeof args.ocrId === 'string' && args.ocrId.trim()) {

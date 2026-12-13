@@ -8,7 +8,7 @@ import {
     parsearOCR
 } from './calculator.controller.js';
 import { validateBody, validateQuery } from '../../middlewares/validate.js';
-import { calculateSchema, confirmOcrSchema, quoteSchema, inventoryQuerySchema } from './solar.validation.js';
+import { calculateSchema, confirmOcrSchema, quoteSchema, inventoryQuerySchema, ocrParseSchema } from './solar.validation.js';
 import { validateJwt } from '../../middlewares/validate-jwt.js';
 
 const router = Router();
@@ -25,7 +25,7 @@ router.post('/quotes', validateBody(quoteSchema), cotizar);
 
 // Inventario protegido (requiere sesion)
 router.get('/inventory', validateJwt, validateQuery(inventoryQuerySchema), listarInventario);
-router.post('/solar/ocr-parse', parsearOCR);
+router.post('/solar/ocr-parse', validateBody(ocrParseSchema), parsearOCR);
 router.post('/solar/ocr-confirm', validateBody(confirmOcrSchema), confirmarOCR);
 router.post('/solar/quote', validateBody(quoteSchema), cotizar);
 
