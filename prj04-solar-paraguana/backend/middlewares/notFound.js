@@ -3,7 +3,7 @@ import path from 'path';
 import { responderErrorLegible } from '../helpers/respuestas.js';
 
 /**
- * Última ruta de la cadena: responde JSON para rutas de API inexistentes
+ * Ultima ruta de la cadena: responde JSON para rutas de API inexistentes
  * y sirve el SPA cuando el frontend ya fue compilado en /public.
  */
 export function crearFallbackFrontend(publicPath) {
@@ -25,7 +25,7 @@ export function crearFallbackFrontend(publicPath) {
                 res,
                 404,
                 'FRONTEND_NO_DISPONIBLE',
-                'La interfaz web todavía no está compilada en este servidor.',
+                'La interfaz web todavia no esta compilada en este servidor.',
                 'Mientras tanto, use los endpoints bajo /api.'
             );
         }

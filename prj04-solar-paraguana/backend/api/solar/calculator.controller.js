@@ -2,7 +2,8 @@ import { randomUUID } from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import Inventory, { ALMACENES, CATEGORIAS } from './inventory.model.js';
+import Inventory, { WAREHOUSES, INVENTORY_CATEGORIES } from './inventory.model.js';
+import QuoteProject from './quote.model.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,12 +40,12 @@ const esNumero = (valor) => typeof valor === 'number' && Number.isFinite(valor);
 const esPositivo = (valor) => esNumero(valor) && valor > 0;
 const redondear = (valor, decimales = 3) => Number(valor.toFixed(decimales));
 
-function responderError(res, status, code, message, suggestion, details = []) {
+function responderError(res, status, code, message, suggestan, details = []) {
     return res.status(status).json({
         error: {
             code,
             message,
-            suggestion,
+            suggestan,
             details,
             traceId: `tr_${randomUUID()}`
         }
@@ -52,25 +53,25 @@ function responderError(res, status, code, message, suggestion, details = []) {
 }
 
 export class SolarError extends Error {
-    constructor(status, code, message, suggestion, details = []) {
+    constructor(status, code, message, suggestan, details = []) {
         super(message);
         this.name = 'SolarError';
         this.status = status;
         this.code = code;
-        this.suggestion = suggestion;
+        this.suggestan = suggestan;
         this.details = details;
     }
 }
 
 function responderErrorDesdeExcepcion(res, error) {
     if (error instanceof SolarError) {
-        return responderError(res, error.status, error.code, error.message, error.suggestion, error.details);
+        return responderError(res, error.status, error.code, error.message, error.suggestan, error.details);
     }
     return responderError(
         res,
         500,
         'INTERNAL_ERROR',
-        'Ocurrió un problema al procesar la solicitud.',
+        'Ocurrio un problema al procesar la solicitud.',
         'Intente de nuevo en unos segundos o contacte al administrador.'
     );
 }
@@ -95,9 +96,9 @@ function extraerCampos(texto) {
         },
         horasDia: {
             etiquetados: [
-                /(?:horas?|hrs?|horas\s+de\s+uso|h\/d[ií]a)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)/i
+                /(?:horas?|hrs?|horas\s+de\s+uso|h\/d[i]a)\s*[:=]?\s*(\d{1,2}(?:[.,]\d{1,2})?)/i
             ],
-            genericos: [/\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:h|hrs?)(?:\/d[ií]a)?\b/i]
+            genericos: [/\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:h|hrs?)(?:\/d[i]a)?\b/i]
         },
         voltajeV: {
             etiquetados: [/(?:voltaje|volts?)\s*[:=]?\s*(\d{2,3})\s*v\b/i],
@@ -159,49 +160,49 @@ function validarCuerpo(body, req) {
     if (tieneEquipos === tieneFactura) {
         agregar(
             'equipos / consumoMensualKWh',
-            'Envíe una lista de equipos o el consumo mensual de la factura, pero no ambos.'
+            'Envie una lista de equipos o el consumo mensual de la factura.'
         );
     }
 
     if (tieneEquipos) {
         body.equipos.forEach((equipo, indice) => {
             const prefijo = `equipos[${indice}]`;
-            if (!esNumero(equipo?.potenciaW) || equipo.potenciaW < 1 || equipo.potenciaW > 10000) {
-                agregar(`${prefijo}.potenciaW`, 'Use un valor entre 1 y 10000 vatios.');
+            const potencia = equipo?.potenciaW ?? equipo?.powerW;
+            const horas = equipo?.horasUso ?? equipo?.hoursPerDay ?? equipo?.horasDia;
+            if (!esNumero(potencia) || potencia < 1 || potencia > 100000) {
+                agregar(`${prefijo}.potenciaW`, 'Use un valor entre 1 y 100000 vatios.');
             }
-            if (!esNumero(equipo?.horasDia) || equipo.horasDia <= 0 || equipo.horasDia > 24) {
-                agregar(`${prefijo}.horasDia`, 'Use un valor mayor que cero y menor o igual que 24 horas.');
+            if (!esNumero(horas) || horas <= 0 || horas > 24) {
+                agregar(`${prefijo}.horasUso`, 'Use un valor mayor que cero y menor o igual que 24 horas.');
             }
-            if (!esNumero(equipo?.voltajeV) || equipo.voltajeV < 110 || equipo.voltajeV > 240) {
-                agregar(`${prefijo}.voltajeV`, 'Use un voltaje entre 110 y 240 V.');
+            if (equipo?.voltajeV !== undefined && (!esNumero(equipo.voltajeV) || equipo.voltajeV < 80 || equipo.voltajeV > 260)) {
+                agregar(`${prefijo}.voltajeV`, 'Use un voltaje entre 80 y 260 V.');
             }
-            if (equipo?.tipo && !['GENERAL', 'MOTOR'].includes(equipo.tipo)) {
+            const tipo = equipo?.tipo ?? equipo?.type;
+            if (tipo && !['GENERAL', 'MOTOR'].includes(tipo)) {
                 agregar(`${prefijo}.tipo`, 'Use GENERAL o MOTOR.');
             }
         });
     }
 
     if (tieneFactura) {
-        if (!Number.isInteger(body.diasDelMes) || body.diasDelMes < 1 || body.diasDelMes > 31) {
-            agregar('diasDelMes', 'Indique un número entero entre 1 y 31.');
-        }
-        if (!esPositivo(body.cargaPicoKW)) {
-            agregar('cargaPicoKW', 'Con consumo de factura se requiere la carga pico en kW para dimensionar el inversor.');
+        if (body.diasDelMes !== undefined && (!Number.isInteger(body.diasDelMes) || body.diasDelMes < 1 || body.diasDelMes > 31)) {
+            agregar('diasDelMes', 'Indique un numero entero entre 1 y 31.');
         }
     }
 
-    if (body.cargaPicoKW !== undefined && !esPositivo(body.cargaPicoKW)) {
-        agregar('cargaPicoKW', 'Use un valor mayor que cero en kW.');
+    if (body.cargaPicoKW !== undefined && (!esNumero(body.cargaPicoKW) || body.cargaPicoKW <= 0 || body.cargaPicoKW > 10000)) {
+        agregar('cargaPicoKW', 'Use un valor mayor que cero y menor o igual a 10000 kW.');
     }
 
     const factorPotencia = body.factorPotencia ?? CONSTANTES.factorPotenciaPorDefecto;
-    if (!esNumero(factorPotencia) || factorPotencia < 0.80 || factorPotencia > 1.00) {
-        agregar('factorPotencia', 'Use un factor de potencia entre 0.80 y 1.00.');
+    if (!esNumero(factorPotencia) || factorPotencia < 0.5 || factorPotencia > 1.00) {
+        agregar('factorPotencia', 'Use un factor de potencia entre 0.50 y 1.00.');
     }
 
     const autonomiaDias = body.autonomiaDias ?? CONSTANTES.autonomiaDiasPorDefecto;
     if (!Number.isInteger(autonomiaDias) || autonomiaDias < 1 || autonomiaDias > 3) {
-        agregar('autonomiaDias', 'Use un entero entre 1 y 3 días.');
+        agregar('autonomiaDias', 'Use un entero entre 1 y 3 dias.');
     }
 
     const tecnologia = body.tecnologiaBateria ?? 'LITIO';
@@ -227,16 +228,17 @@ function validarCuerpo(body, req) {
     } else if (!Number.isInteger(voltajeBancoV / bateria.voltajeV)) {
         agregar(
             'bateriaReferencia.voltajeV',
-            `El voltaje de la batería debe dividir exactamente el banco de ${voltajeBancoV} V (por ejemplo 12 V).`
+            `El voltaje de la bateria debe dividir exactamente el banco de ${voltajeBancoV} V (por ejemplo 12 V).`
         );
     }
 
     if (body.constantes !== undefined) {
         if (!body.constantes || typeof body.constantes !== 'object' || Array.isArray(body.constantes)) {
-            agregar('constantes', 'Envíe un objeto con las constantes a sobreescribir.');
+            agregar('constantes', 'Envie un objeto con las constantes a sobreescribir.');
         } else {
-            if (!['tecnico', 'admin'].includes(req.user?.rol)) {
-                agregar('constantes', 'Solo un técnico o administrador puede sobreescribir constantes.');
+            const userRole = req.user?.role || req.user?.rol;
+            if (!['tecnico', 'admin'].includes(userRole)) {
+                agregar('constantes', 'Solo un tecnico o administrador puede sobreescribir constantes.');
             }
             Object.entries(body.constantes).forEach(([clave, valor]) => {
                 const rango = RANGOS_SOBREESCRITURA[clave];
@@ -280,7 +282,7 @@ export const parsearOCR = async (req, res) => {
             400,
             'ARCHIVO_REQUERIDO',
             'No recibimos la imagen de la etiqueta o factura.',
-            'Envíe la imagen en el campo imagen con multipart/form-data.'
+            "Envie la imagen en el campo 'imagen' con multipart/form-dia."
         );
     }
 
@@ -300,8 +302,8 @@ export const parsearOCR = async (req, res) => {
             res,
             413,
             'IMAGEN_MUY_GRANDE',
-            'La imagen supera el tamaño permitido.',
-            'Envíe una imagen de 10 MB o menos.'
+            'La imagen supera el tamano permitido.',
+            'Envie una imagen de 10 MB o menos.'
         );
     }
 
@@ -337,7 +339,7 @@ export const parsearOCR = async (req, res) => {
 
     return res.status(201).json({
         ...borrador,
-        sugerencia: 'Revise los campos extraídos, corrija los que estén marcados y confirme antes de calcular.'
+        sugerencia: 'Revise los campos extraidos, corrija los que estan marcados y confirme antes de calcular.'
     });
 };
 
@@ -354,13 +356,14 @@ export const confirmarOCR = (req, res) => {
             'Vuelva a subir la imagen con POST /api/solar/ocr-parse.'
         );
     }
-    if (req.body?.confirmado === false) {
+    const confirmed = req.body?.confirmado ?? req.body?.confirmed;
+    if (confirmed === false) {
         return responderError(
             res,
             422,
             'OCR_NO_CONFIRMADO',
             'El borrador no fue confirmado.',
-            'Envíe confirmado: true junto con los campos revisados para continuar.'
+            'Envie confirmado: true junto con los campos revisados para continuar.'
         );
     }
     if (borrador.estado === 'confirmado') {
@@ -369,7 +372,7 @@ export const confirmarOCR = (req, res) => {
             409,
             'OCR_YA_CONFIRMADO',
             'Este borrador ya fue confirmado.',
-            'Use el ocrId confirmado para ejecutar el cálculo.'
+            'Use el ocrId confirmado para ejecutar el calculo.'
         );
     }
 
@@ -414,7 +417,7 @@ export const confirmarOCR = (req, res) => {
             res,
             422,
             'CAMPOS_OCR_INVALIDOS',
-            'Los datos confirmados del OCR no son válidos.',
+            'Los datos confirmados del OCR no son validos.',
             'Corrija los campos indicados y confirme nuevamente.',
             detalles
         );
@@ -432,6 +435,44 @@ export const confirmarOCR = (req, res) => {
         sugerencia: 'Ya puede ejecutar POST /api/energy/calculate con origen OCR y este ocrId.'
     });
 };
+
+function normalizarEquipos(equipos = []) {
+    return (Array.isArray(equipos) ? equipos : []).map((equipo, indice) => ({
+        nombre: equipo?.nombre ?? equipo?.name ?? `Equipo ${indice + 1}`,
+        potenciaW: equipo?.potenciaW ?? equipo?.powerW,
+        horasUso: equipo?.horasUso ?? equipo?.hoursPerDay ?? equipo?.horasDia,
+        horasDia: equipo?.horasDia ?? equipo?.horasUso ?? equipo?.hoursPerDay,
+        voltajeV: equipo?.voltajeV,
+        tipo: equipo?.tipo ?? equipo?.type ?? 'GENERAL',
+        cantidad: equipo?.cantidad ?? equipo?.quantity ?? 1
+    }));
+}
+
+function normalizarCuerpoCalculo(cuerpo = {}) {
+    const out = { ...cuerpo };
+    if (out.equipment && !out.equipos) out.equipos = out.equipment;
+    if (out.monthlyConsumptionKWh !== undefined && out.consumoMensualKWh === undefined) out.consumoMensualKWh = out.monthlyConsumptionKWh;
+    if (out.peakLoadKW !== undefined && out.cargaPicoKW === undefined) out.cargaPicoKW = out.peakLoadKW;
+    if (out.technology && !out.tecnologia) out.tecnologia = out.technology;
+    if (out.autonomiays !== undefined && out.autonomiaDias === undefined) out.autonomiaDias = out.autonomiays;
+    if (out.bankVoltageV !== undefined && out.voltajeBancoV === undefined) out.voltajeBancoV = out.bankVoltageV;
+    if (out.powerFactor !== undefined && out.factorPotencia === undefined) out.factorPotencia = out.powerFactor;
+    if (out.batteryReference && !out.bateriaReferencia) out.bateriaReferencia = out.batteryReference;
+    if (out.bateriaReferencia) {
+        const b = { ...out.bateriaReferencia };
+        if (b.voltageV !== undefined && b.voltajeV === undefined) b.voltajeV = b.voltageV;
+        if (b.capacityAh !== undefined && b.capacidadAh === undefined) b.capacidadAh = b.capacityAh;
+        out.bateriaReferencia = b;
+    }
+    if (out.overrides) {
+        const o = { ...out.overrides };
+        if (o.efficiency !== undefined && o.eficienciaGlobal === undefined) o.eficienciaGlobal = o.efficiency;
+        if (o.inverterSafetyFactor !== undefined && o.factorSeguridadInversor === undefined) o.factorSeguridadInversor = o.inverterSafetyFactor;
+        out.overrides = o;
+    }
+    if (Array.isArray(out.equipos)) out.equipos = normalizarEquipos(out.equipos);
+    return out;
+}
 
 function prepararCuerpoCalculo(body, req) {
     const origen = body.origen ?? 'MANUAL';
@@ -459,8 +500,8 @@ function prepararCuerpoCalculo(body, req) {
             throw new SolarError(
                 422,
                 'OCR_PENDIENTE_CONFIRMACION',
-                'Los datos del OCR todavía no fueron confirmados.',
-                'Revise los campos extraídos, confírmelos y vuelva a enviar el cálculo.'
+                'Los datos del OCR todavia no fueron confirmados.',
+                'Revise los campos extraidos, confirmelos y vuelva a enviar el calculo.'
             );
         }
         cuerpo = {
@@ -480,7 +521,7 @@ function prepararCuerpoCalculo(body, req) {
 }
 
 export function calcularDimensionamiento(body, req = {}) {
-    const cuerpo = prepararCuerpoCalculo(body, req);
+    const cuerpo = normalizarCuerpoCalculo(prepararCuerpoCalculo(body, req));
     const detalles = validarCuerpo(cuerpo, req);
     if (detalles.length > 0) {
         throw new SolarError(
@@ -495,23 +536,25 @@ export function calcularDimensionamiento(body, req = {}) {
     const origen = cuerpo.origen ?? 'MANUAL';
     const constantes = { ...CONSTANTES, ...(cuerpo.constantes ?? {}) };
     const tieneEquipos = Array.isArray(cuerpo.equipos) && cuerpo.equipos.length > 0;
+    const equipos = normalizarEquipos(cuerpo.equipos ?? []);
     const factorPotencia = cuerpo.factorPotencia ?? constantes.factorPotenciaPorDefecto;
     const autonomiaDias = cuerpo.autonomiaDias ?? constantes.autonomiaDiasPorDefecto;
     const voltajeBancoV = cuerpo.voltajeBancoV ?? constantes.voltajeBancoPorDefecto;
-    const tecnologia = cuerpo.tecnologiaBateria ?? 'LITIO';
+    const tecnologia = cuerpo.tecnologiaBateria ?? cuerpo.tecnologia ?? 'LITIO';
     const dod = cuerpo.dod ?? constantes.dodPorTecnologia[tecnologia];
     const bateria = cuerpo.bateriaReferencia ?? constantes.bateriaReferenciaPorDefecto;
 
     let consumoDiarioKWh;
     let metodoConsumo;
     if (tieneEquipos) {
-        consumoDiarioKWh = cuerpo.equipos.reduce(
-            (total, equipo) => total + equipo.potenciaW * equipo.horasDia,
+        consumoDiarioKWh = equipos.reduce(
+            (total, equipo) => total + (equipo.potenciaW * (equipo.horasUso ?? equipo.horasDia ?? 0) * (equipo.cantidad ?? 1)),
             0
         ) / 1000;
         metodoConsumo = 'equipos';
     } else {
-        consumoDiarioKWh = cuerpo.consumoMensualKWh / cuerpo.diasDelMes;
+        const dias = (Number.isInteger(cuerpo.diasDelMes) && cuerpo.diasDelMes >= 1 && cuerpo.diasDelMes <= 31) ? cuerpo.diasDelMes : 30;
+        consumoDiarioKWh = cuerpo.consumoMensualKWh / dias;
         metodoConsumo = 'factura';
     }
 
@@ -519,20 +562,20 @@ export function calcularDimensionamiento(body, req = {}) {
         throw new SolarError(
             400,
             'VALIDATION_ERROR',
-            'El consumo diario calculado está fuera del rango atendible.',
-            'Verifique las horas de uso o el consumo mensual; el rango permitido es 0.1 a 1000 kWh/día.'
+            'El consumo diario calculado esta fuera del rango atendible.',
+            'Verifique las horas de uso o el consumo mensual; el rango permitido es 0.1 a 1000 kWh/dia.'
         );
     }
 
     const motores = tieneEquipos
-        ? cuerpo.equipos.filter((equipo) => (equipo.tipo ?? 'GENERAL') === 'MOTOR')
+        ? equipos.filter((equipo) => (equipo.tipo ?? 'GENERAL') === 'MOTOR')
         : [];
     const cargaContinuaKW = tieneEquipos
-        ? cuerpo.equipos
+        ? equipos
               .filter((equipo) => (equipo.tipo ?? 'GENERAL') !== 'MOTOR')
-              .reduce((total, equipo) => total + equipo.potenciaW, 0) / 1000
+              .reduce((total, equipo) => total + (equipo.potenciaW * (equipo.cantidad ?? 1)), 0) / 1000
         : 0;
-    const cargaMotoresKW = motores.reduce((total, equipo) => total + equipo.potenciaW, 0) / 1000;
+    const cargaMotoresKW = motores.reduce((total, equipo) => total + (equipo.potenciaW * (equipo.cantidad ?? 1)), 0) / 1000;
     const picoDerivadoKW = cargaContinuaKW + cargaMotoresKW * constantes.factorArranqueMotor;
     const cargaPicoKW = esPositivo(cuerpo.cargaPicoKW) ? cuerpo.cargaPicoKW : picoDerivadoKW;
 
@@ -610,13 +653,13 @@ export function calcularDimensionamiento(body, req = {}) {
                 factorArranqueMotor: constantes.factorArranqueMotor
             },
             formulas: {
-                consumoDiario: 'Σ(P_i × h_i) / 1000',
-                generacion: 'E_d / η',
+                consumoDiario: 'sum(P_i * h_i) / 1000',
+                generacion: 'E_d / eficiencia',
                 potenciaArray: 'E_gen / HSP',
                 paneles: 'ceil(P_array / 0.550)',
-                inversorKW: 'Carga pico (kW) × 1.25',
+                inversorKW: 'Carga pico (kW) * 1.25',
                 inversorKVA: 'kW / FP',
-                bateria: 'E_d × autonomía / (DoD × η)'
+                bateria: 'E_d * autonomia / (DoD * eficiencia)'
             }
         },
         siguientePaso: {
@@ -640,66 +683,66 @@ export const calculate = (req, res) => {
 async function seleccionarEquipos(calculo) {
     const requerimientos = [
         {
-            tipo: 'panel',
+            type: 'panel',
             filtro: {
-                categoria: 'panel',
-                'capacidad.unidad': 'Wp',
-                'capacidad.valor': { $gte: calculo.paneles.potenciaUnitariaWp }
+                category: 'panel',
+                'capacity.unit': 'Wp',
+                'capacity.value': { $gte: calculo.paneles.potenciaUnitariaWp }
             },
-            cantidad: calculo.paneles.cantidad
+            quantity: calculo.paneles.cantidad
         },
         {
-            tipo: 'inversor',
+            type: 'inverter',
             filtro: {
-                categoria: 'inversor',
-                'capacidad.unidad': 'kVA',
-                'capacidad.valor': { $gte: calculo.inversor.capacidadRequeridaKVA }
+                category: 'inverter',
+                'capacity.unit': 'kVA',
+                'capacity.value': { $gte: calculo.inversor.capacidadRequeridaKVA }
             },
-            cantidad: 1
+            quantity: 1
         },
         {
-            tipo: 'bateria',
+            type: 'battery',
             filtro: {
-                categoria: 'bateria',
-                'capacidad.unidad': 'Ah',
-                'capacidad.valor': { $gte: calculo.bancoBaterias.referencia.capacidadAh },
-                voltajeNominalV: calculo.bancoBaterias.referencia.voltajeV
+                category: 'battery',
+                'capacity.unit': 'Ah',
+                'capacity.value': { $gte: calculo.bancoBaterias.referencia.capacidadAh },
+                nominalVoltageV: calculo.bancoBaterias.referencia.voltajeV
             },
-            cantidad: calculo.bancoBaterias.configuracion.totalUnidades
+            quantity: calculo.bancoBaterias.configuracion.totalUnidades
         }
     ];
 
     const seleccion = [];
     for (const requerimiento of requerimientos) {
-        const items = await Inventory.findDisponibles(requerimiento.filtro);
-        const grupos = Inventory.agruparPorEquipo(items);
-        const grupo = grupos.find((candidato) => candidato.totalStock >= requerimiento.cantidad);
+        const items = await Inventory.findAvailable(requerimiento.filtro);
+        const grupos = Inventory.groupByEquipment(items);
+        const grupo = grupos.find((candidato) => candidato.totalStock >= requerimiento.quantity);
 
         if (!grupo) {
             seleccion.push({
-                tipo: requerimiento.tipo,
-                marca: null,
-                modelo: null,
-                cantidad: requerimiento.cantidad,
-                disponible: grupos.reduce((total, candidato) => total + candidato.totalStock, 0),
-                precio: { monto: 0, moneda: 'USD' },
-                almacenes: [],
-                suficiente: false
+                type: requerimiento.type,
+                brand: null,
+                model: null,
+                quantity: requerimiento.quantity,
+                available: grupos.reduce((total, candidato) => total + candidato.totalStock, 0),
+                price: { amount: 0, currency: 'USD' },
+                warehouses: [],
+                sufficient: false
             });
             continue;
         }
 
         seleccion.push({
-            tipo: requerimiento.tipo,
+            type: requerimiento.type,
             sku: grupo.sku,
-            marca: grupo.marca,
-            modelo: grupo.modelo,
-            capacidad: grupo.capacidad,
-            cantidad: requerimiento.cantidad,
-            disponible: grupo.totalStock,
-            precio: grupo.precio,
-            almacenes: grupo.almacenes,
-            suficiente: true
+            brand: grupo.brand,
+            model: grupo.model,
+            capacity: grupo.capacity,
+            quantity: requerimiento.quantity,
+            available: grupo.totalStock,
+            price: { amount: grupo.price.amount, currency: grupo.price.currency },
+            warehouses: grupo.warehouses,
+            sufficient: true
         });
     }
     return seleccion;
@@ -712,18 +755,18 @@ export async function cotizarCalculo(calculoId) {
         throw new SolarError(
             404,
             'CALCULO_NO_ENCONTRADO',
-            'No encontramos el cálculo indicado.',
+            'No encontramos el calculo indicado.',
             'Ejecute POST /api/energy/calculate y use el calc_ devuelto.'
         );
     }
 
     const seleccion = await seleccionarEquipos(calculo);
-    const insuficientes = seleccion.filter((item) => !item.suficiente);
+    const insuficientes = seleccion.filter((item) => item.sufficient === false);
 
     if (insuficientes.length > 0) {
         const detalles = insuficientes.map((item) => ({
-            field: item.tipo,
-            message: `Se requieren ${item.cantidad} unidades y hay ${item.disponible} disponibles en Coro o Punto Fijo.`
+            field: item.type,
+            message: `Se requieren ${item.quantity} unidades y hay ${item.available} disponibles en Coro o Punto Fijo.`
         }));
         throw new SolarError(
             409,
@@ -734,18 +777,18 @@ export async function cotizarCalculo(calculoId) {
         );
     }
 
-    const monedas = [...new Set(seleccion.map((item) => item.precio.moneda))];
+    const monedas = [...new Set(seleccion.map((item) => item.price.currency))];
     if (monedas.length > 1) {
         throw new SolarError(
             409,
             'MONEDA_MIXTA',
             'Los equipos seleccionados tienen monedas distintas.',
-            'Unifique la moneda del inventario antes de emitir la cotización.'
+            'Unifique la moneda del inventario antes de emitir la cotizacion.'
         );
     }
 
     const moneda = monedas[0] ?? 'USD';
-    const total = seleccion.reduce((suma, item) => suma + item.precio.monto * item.cantidad, 0);
+    const total = seleccion.reduce((suma, item) => suma + item.price.amount * item.quantity, 0);
     const vigencia = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
     const cotizacion = {
@@ -753,31 +796,54 @@ export async function cotizarCalculo(calculoId) {
         estado: 'emitida',
         calculoId,
         vigencia,
-        almacenes: ALMACENES,
+        validUntil: vigencia,
+        warehouses: WAREHOUSES,
         items: seleccion.map((item) => ({
-            tipo: item.tipo,
+            type: item.type,
             sku: item.sku ?? null,
-            marca: item.marca,
-            modelo: item.modelo,
-            capacidad: item.capacidad,
-            cantidad: item.cantidad,
-            precioUnitario: { ...item.precio },
-            subtotal: { monto: redondear(item.precio.monto * item.cantidad, 2), moneda: item.precio.moneda },
-            almacenes: item.almacenes
+            brand: item.brand,
+            model: item.model,
+            capacity: item.capacity,
+            quantity: item.quantity,
+            unitPrice: { amount: item.price.amount, currency: item.price.currency },
+            subtotal: { amount: redondear(item.price.amount * item.quantity, 2), currency: item.price.currency },
+            warehouses: item.warehouses
         })),
-        presupuesto: {
-            monto: redondear(total, 2),
-            moneda
+        budget: {
+            amount: redondear(total, 2),
+            currency: moneda
         },
-        cotizable: true,
-        observaciones: []
+        advertencias: [],
+        mensaje: 'Presupuesto generado con stock local de Coro y Punto Fijo.'
     };
+
+    // Persistencia best-effort (no bloquea la cotizacion si la BD no esta disponible)
+    try {
+        if (QuoteProject.db?.readyState === 1) {
+            await QuoteProject.create({
+                quoteCode: cotizacion.id.toUpperCase(),
+                calculationId: calculoId,
+                state: 'issued',
+                validUntil: new Date(vigencia),
+                warehouses: cotizacion.warehouses,
+                items: cotizacion.items,
+                budget: cotizacion.budget,
+                quotable: true,
+                observations: [],
+                status: true
+            });
+        }
+    } catch (persistError) {
+        console.warn('[quote] No se pudo guardar la cotizacion:', persistError?.message ?? persistError);
+    }
+
     return cotizacion;
 }
 
 export const cotizar = async (req, res) => {
     try {
-        return res.status(201).json(await cotizarCalculo(req.body?.calculoId));
+        const calculationId = req.body?.calculoId || req.body?.calculationId;
+        return res.status(201).json(await cotizarCalculo(calculationId));
     } catch (error) {
         if (error instanceof SolarError) {
             return responderErrorDesdeExcepcion(res, error);
@@ -794,54 +860,57 @@ export const cotizar = async (req, res) => {
 
 export const listarInventario = async (req, res) => {
     try {
-        const { almacen, tipo } = req.query;
-        const soloDisponible = req.query.soloDisponible !== 'false';
+        const { warehouse: warehouseQuery, category: categoryQuery, almacen, tipo } = req.query;
+        const warehouse = warehouseQuery || almacen;
+        const category = categoryQuery || tipo;
+        const onlyAvailable = req.query.onlyAvailable !== 'false' && req.query.soloDisponible !== 'false';
 
-        if (almacen && !ALMACENES.includes(almacen)) {
+        if (warehouse && !WAREHOUSES.includes(warehouse)) {
             return responderError(
                 res,
                 400,
                 'VALIDATION_ERROR',
-                'El almacén indicado no está disponible.',
+                'El almacen indicado no esta disponible.',
                 'Use Coro o Punto Fijo.'
             );
         }
-        if (tipo && !CATEGORIAS.includes(tipo)) {
+        if (category && !INVENTORY_CATEGORIES.includes(category)) {
             return responderError(
                 res,
                 400,
                 'VALIDATION_ERROR',
-                'La categoría indicada no existe.',
-                'Use panel, inversor, bateria o accesorio.'
+                'La categoria indicada no es valida.',
+                'Use panel, inverter, battery o accessory.'
             );
         }
 
-        const filtro = { vigente: true };
-        if (almacen) filtro['stock.almacen'] = almacen;
-        if (tipo) filtro.categoria = tipo;
-        if (soloDisponible) filtro['stock.disponible'] = { $gt: 0 };
+        const filtro = { status: true };
+        if (warehouse) filtro['stock.warehouse'] = warehouse;
+        if (category) filtro.category = category;
+        if (onlyAvailable) filtro['stock.available'] = { $gt: 0 };
 
         const items = await Inventory.find(filtro).lean();
 
         return res.status(200).json({
-            almacenes: ALMACENES,
+            warehouses: WAREHOUSES,
             items: items.map((item) => ({
                 sku: item.sku,
-                tipo: item.categoria,
-                modelo: `${item.marca} ${item.modelo}`,
-                potenciaWp: item.categoria === 'panel' ? item.capacidad.valor : null,
-                capacidadKVA: item.categoria === 'inversor' ? item.capacidad.valor : null,
-                capacidadAh: item.categoria === 'bateria' ? item.capacidad.valor : null,
+                category: item.category,
+                brand: item.brand,
+                model: item.model,
+                powerWp: item.category === 'panel' ? item.capacity?.value ?? null : null,
+                capacityKVA: item.category === 'inverter' ? item.capacity?.value ?? null : null,
+                capacityAh: item.category === 'battery' ? item.capacity?.value ?? null : null,
                 stock: {
-                    almacen: item.stock.almacen,
-                    disponible: item.stock.disponible
+                    warehouse: item.stock?.warehouse,
+                    available: item.stock?.available
                 },
-                disponible: item.vigente && item.stock.disponible > 0,
-                precio: {
-                    monto: item.precio.monto,
-                    moneda: item.precio.moneda
+                available: item.status && (item.stock?.available ?? 0) > 0,
+                price: {
+                    amount: item.price?.amount,
+                    currency: item.price?.currency
                 },
-                vigente: item.vigente
+                status: item.status
             }))
         });
     } catch (error) {

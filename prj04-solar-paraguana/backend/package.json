@@ -1,11 +1,11 @@
 {
   "name": "prj04-solar-paraguana",
   "version": "1.0.0",
-  "description": "API REST y servicios MCP de SolarParaguanÃ¡ IA",
+  "description": "API REST y servicios MCP de SolarParaguan IA",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "scripts": {
     "start": "node index.js",
@@ -18,9 +18,11 @@
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "express-fileupload": "^1.5.1",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.13.0",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "zod": "^4.6.7"
   }
 }

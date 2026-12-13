@@ -7,17 +7,21 @@ import {
     listarInventario,
     parsearOCR
 } from './calculator.controller.js';
+import { validateBody, validateQuery } from '../../middlewares/validate.js';
+import { calculateSchema, confirmOcrSchema, quoteSchema, inventoryQuerySchema } from './solar.validation.js';
+import { requireAuth } from '../../middlewares/auth.js';
 
 const router = Router();
 
 router.get('/energy/constants', getConstants);
-router.post('/energy/calculate', calculate);
+router.post('/energy/calculate', validateBody(calculateSchema), calculate);
 // Alias del Manual Maestro / app Kotlin (Prompt 4.1)
-router.post('/solar/calculate', calculate);
+router.post('/solar/calculate', validateBody(calculateSchema), calculate);
 
-router.get('/inventory', listarInventario);
+// Inventario protegido (requiere sesion) para cumplir control de acceso.
+router.get('/inventory', requireAuth, validateQuery(inventoryQuerySchema), listarInventario);
 router.post('/solar/ocr-parse', parsearOCR);
-router.post('/solar/ocr-confirm', confirmarOCR);
-router.post('/solar/quote', cotizar);
+router.post('/solar/ocr-confirm', validateBody(confirmOcrSchema), confirmarOCR);
+router.post('/solar/quote', validateBody(quoteSchema), cotizar);
 
 export default router;

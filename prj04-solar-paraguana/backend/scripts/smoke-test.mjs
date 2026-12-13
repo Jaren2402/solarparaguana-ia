@@ -1,11 +1,11 @@
 /**
- * Prueba de humo del backend SolarParaguanÃ¡ IA.
+ * Prueba de humo del backend SolarParaguan IA.
  *
  * Uso:
  *   node scripts/smoke-test.mjs
  *   BASE_URL=https://tu-backend.up.railway.app node scripts/smoke-test.mjs
  *
- * Si el servidor no estÃ¡ arriba, el propio script lo inicia y lo detiene al final.
+ * Si el servidor no est arriba, el propio script lo inicia y lo detiene al final.
  * Con BASE_URL se prueba un despliegue remoto sin iniciar servidor local.
  * Guarda cada respuesta en /evidence/respuestas y un resumen en
  * /evidence/smoke-test-result.txt (o en /evidence/produccion/ para BASE_URL).
@@ -148,7 +148,7 @@ async function main() {
         servidor.stdout.on('data', (c) => { logs += c.toString(); });
         servidor.stderr.on('data', (c) => { logs += c.toString(); });
         if (!(await esperarServidor())) {
-            throw new Error(`El servidor no arrancÃ³.\n${logs}`);
+            throw new Error(`El servidor no arranc.\n${logs}`);
         }
     }
 
@@ -269,7 +269,7 @@ async function main() {
 
         const pasadas = resultados.filter((r) => r.ok).length;
         const lineas = [
-            'SolarParaguanÃ¡ IA â€” Evidencia de pruebas backend',
+            'SolarParaguan IA  Evidencia de pruebas backend',
             `Fecha: ${new Date().toISOString()}`,
             `Base: ${baseUrl || `http://${host}:${port}`}`,
             `Resultado: ${pasadas}/${resultados.length} pruebas correctas`,
@@ -277,7 +277,7 @@ async function main() {
             ...resultados.map((r) =>
                 `[${r.ok ? 'PASS' : 'FAIL'}] ${String(resultados.indexOf(r) + 1).padStart(2, '0')} ` +
                 `${r.nombre.padEnd(18)} ${r.ruta.padEnd(52)} ` +
-                `HTTP ${r.estado} (esperado ${r.esperado}) â€” ${r.detalle}`
+                `HTTP ${r.estado} (esperado ${r.esperado})  ${r.detalle}`
             )
         ];
 

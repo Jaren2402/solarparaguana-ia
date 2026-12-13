@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { calcularDimensionamiento, cotizarCalculo, SolarError } from '../api/solar/calculator.controller.js';
-import Inventory, { ALMACENES } from '../api/solar/inventory.model.js';
+import Inventory, { WAREHOUSES } from '../api/solar/inventory.model.js';
 import { responderErrorLegible } from '../helpers/respuestas.js';
 
 const TELEGRAM_API = 'https://api.telegram.org';
@@ -14,7 +14,7 @@ export const HERRAMIENTAS = Object.freeze([
     },
     {
         nombre: 'confirmar_ocr',
-        descripcion: 'Confirma los campos extraídos. Use POST /api/solar/ocr-confirm.',
+        descripcion: 'Confirma los campos extraidos. Use POST /api/solar/ocr-confirm.',
         inputSchema: { type: 'object', properties: { ocrId: { type: 'string' }, confirmado: { type: 'boolean' } }, required: ['ocrId'] }
     },
     {
@@ -39,7 +39,7 @@ export const HERRAMIENTAS = Object.freeze([
     {
         nombre: 'consultar_stock',
         descripcion: 'Consulta equipos disponibles en los almacenes locales.',
-        inputSchema: { type: 'object', properties: { almacen: { type: 'string', enum: ALMACENES }, tipo: { type: 'string' } } }
+        inputSchema: { type: 'object', properties: { warehouse: { type: 'string', enum: WAREHOUSES }, category: { type: 'string' } } }
     }
 ]);
 
@@ -55,16 +55,16 @@ const EQUIPOS_REFERENCIA = [
     { claves: ['microondas'], nombre: 'Microondas', potenciaW: 900, horasDia: 0.5, tipo: 'GENERAL' },
     { claves: ['plancha'], nombre: 'Plancha', potenciaW: 1000, horasDia: 1, tipo: 'GENERAL' },
     { claves: ['licuadora'], nombre: 'Licuadora', potenciaW: 300, horasDia: 0.5, tipo: 'GENERAL' },
-    { claves: ['luz', 'luces', 'bombillo', 'iluminacion'], nombre: 'Iluminación', potenciaW: 120, horasDia: 6, tipo: 'GENERAL' }
+    { claves: ['luz', 'luces', 'bombillo', 'iluminacion'], nombre: 'Iluminacin', potenciaW: 120, horasDia: 6, tipo: 'GENERAL' }
 ];
 
 const AYUDA = [
-    '☀️ SolarParaguaná IA',
-    'Envíame tu consumo aproximado o la lista de equipos, por ejemplo:',
-    '• "18 kWh por día"',
-    '• "2 aires 12000BTU + 1 nevera"',
-    '• "nevera, tv y ventilador"',
-    'También puedes indicar horas: "2 aires 12000BTU por 8 horas y 1 nevera".'
+    ' SolarParaguan IA',
+    'Envame tu consumo aproximado o la lista de equipos, por ejemplo:',
+    ' "18 kWh por da"',
+    ' "2 aires 12000BTU + 1 nevera"',
+    ' "nevera, tv y ventilador"',
+    'Tambien puedes indicar horas: "2 aires 12000BTU por 8 horas y 1 nevera".'
 ].join('\n');
 
 const normalizar = (texto) => String(texto ?? '')
@@ -117,7 +117,7 @@ function resolverEquipo(fragmento) {
 }
 
 /**
- * Convierte un mensaje libre en un cuerpo válido para el motor de cálculo.
+ * Convierte un mensaje libre en un cuerpo vlido para el motor de clculo.
  * Devuelve null cuando no hay datos suficientes.
  */
 export function parsearMensaje(textoOriginal) {
@@ -154,11 +154,11 @@ export function parsearMensaje(textoOriginal) {
     });
     const advertencias = [];
     if (noReconocidos.length > 0) {
-        advertencias.push(`No reconocí: ${noReconocidos.join(', ')}. Usé solo los equipos identificados.`);
+        advertencias.push(`No reconoci: ${noReconocidos.join(', ')}. Use solo los equipos identificados.`);
     }
 
     if (equipos.length > 0) {
-        if (diario) advertencias.push('También mencionaste un consumo en kWh; prevaleció la lista de equipos.');
+        if (diario) advertencias.push('Tambien mencionaste un consumo en kWh; prevalecio la lista de equipos.');
         return { modo: 'equipos', equipos, advertencias };
     }
 
@@ -167,10 +167,10 @@ export function parsearMensaje(textoOriginal) {
 
     const consumoDiarioKWh = mensual ? valorKWh / 30 : valorKWh;
     if (consumoDiarioKWh < 0.1 || consumoDiarioKWh > 1000) {
-        return { error: 'El consumo indicado está fuera del rango atendible (0.1 a 1000 kWh/día).' };
+        return { error: 'El consumo indicado est fuera del rango atendible (0.1 a 1000 kWh/dia).' };
     }
 
-    advertencias.push('La carga pico se estimó a partir del consumo; confirme la potencia máxima para afinar el inversor.');
+    advertencias.push('La carga pico se estimo a partir del consumo; confirme la potencia maxima para afinar el inversor.');
     return {
         modo: 'consumo',
         consumoDiarioKWh,
@@ -182,25 +182,22 @@ export function parsearMensaje(textoOriginal) {
 function mensajeLegible(error) {
     if (error instanceof SolarError) {
         const detalles = (error.details ?? [])
-            .map((detalle) => `• ${detalle.field}: ${detalle.message}`)
+            .map((detalle) => ` ${detalle.field}: ${detalle.message}`)
             .join('\n');
         return [error.message, error.suggestion, detalles].filter(Boolean).join('\n');
     }
     return 'No pude completar la solicitud en este momento. Intente de nuevo en unos segundos o escriba "ayuda".';
 }
 
-function etiquetaMonto(presupuesto) {
-    if (!presupuesto) return null;
-    const monto = Number(presupuesto.monto).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    });
-    return `${presupuesto.moneda ?? 'USD'} ${monto}`;
+function etiquetaMonto(budget) {
+    if (!budget) return null;
+    const amount = Number(budget.amount ?? budget.monto ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (budget.currency ?? budget.moneda ?? 'USD') + ' ' + amount;
 }
 
 export function formatearResumen(calculo, cotizacion = null, contexto = {}) {
     const items = cotizacion?.items ?? [];
-    const porTipo = (tipo) => items.find((item) => item.tipo === tipo);
+    const porTipo = (tipo) => items.find((item) => (item.type || item.tipo) === tipo);
 
     const inversor = porTipo('inversor');
     const panel = porTipo('panel');
@@ -210,38 +207,38 @@ export function formatearResumen(calculo, cotizacion = null, contexto = {}) {
         ? `${inversor.marca} ${inversor.modelo} (${inversor.capacidad.valor} kVA)`
         : `${calculo.inversor.capacidadRequeridaKVA} kVA requeridos (FP ${calculo.inversor.factorPotenciaUsado})`;
     const panelTexto = panel
-        ? `${panel.cantidad} × ${panel.marca} ${panel.modelo} de ${calculo.paneles.potenciaUnitariaWp} W`
+        ? `${panel.cantidad}  ${panel.marca} ${panel.modelo} de ${calculo.paneles.potenciaUnitariaWp} W`
         : `${calculo.paneles.cantidad} paneles de ${calculo.paneles.potenciaUnitariaWp} W (${calculo.generacion.potenciaArrayKWp} kWp)`;
     const bateriaTexto = bateria
-        ? `${bateria.cantidad} × ${bateria.marca} ${bateria.modelo}`
-        : `${calculo.bancoBaterias.configuracion.totalUnidades} baterías de ${calculo.bancoBaterias.referencia.voltajeV} V ${calculo.bancoBaterias.referencia.capacidadAh} Ah`;
+        ? `${bateria.cantidad}  ${bateria.marca} ${bateria.modelo}`
+        : `${calculo.bancoBaterias.configuracion.totalUnidades} baterias de ${calculo.bancoBaterias.referencia.voltajeV} V ${calculo.bancoBaterias.referencia.capacidadAh} Ah`;
 
     const avisos = [...(contexto.advertencias ?? [])];
     if (contexto.avisoPresupuesto) avisos.push(contexto.avisoPresupuesto);
 
     const lineas = [
-        '☀️ SolarParaguaná IA — Resumen de tu sistema',
-        `Consumo estimado: ${calculo.consumo.diarioKWh} kWh/día`,
+        ' SolarParaguan IA  Resumen de tu sistema',
+        `Consumo estimado: ${calculo.consumo.diarioKWh} kWh/dia`,
         '',
-        `🔌 Inversor recomendado: ${inversorTexto}`,
-        `📦 Paneles: ${panelTexto}`,
-        `🔋 Baterías: ${bateriaTexto}`,
-        `   Banco ${calculo.bancoBaterias.voltajeBancoV} V · autonomía ${calculo.bancoBaterias.autonomiaDias} día(s) · DoD ${Math.round(calculo.bancoBaterias.dod * 100)}%`
+        ` Inversor recomendado: ${inversorTexto}`,
+        ` Paneles: ${panelTexto}`,
+        ` Bateras: ${bateriaTexto}`,
+        `   Banco ${calculo.bancoBaterias.voltajeBancoV} V  autonomia ${calculo.bancoBaterias.autonomiaDias} dia(s)  DoD ${Math.round(calculo.bancoBaterias.dod * 100)}%`
     ];
 
-    const monto = etiquetaMonto(cotizacion?.presupuesto);
+    const monto = etiquetaMonto(cotizacion?.budget || cotizacion?.presupuesto);
     if (monto) {
-        lineas.push('', `💰 Presupuesto estimado: ${monto}`);
-        lineas.push('   Insumos disponibles en Coro y Punto Fijo (Falcón).');
+        lineas.push('', ` Presupuesto estimado: ${monto}`);
+        lineas.push('   Insumos disponibles en Coro y Punto Fijo (Falcon).');
         if (cotizacion.vigencia) lineas.push(`   Vigencia: ${cotizacion.vigencia}.`);
     }
 
     if (avisos.length > 0) {
-        lineas.push('', '📝 Observaciones:');
-        avisos.forEach((aviso) => lineas.push(`• ${aviso}`));
+        lineas.push('', ' Observaciones:');
+        avisos.forEach((aviso) => lineas.push(` ${aviso}`));
     }
 
-    lineas.push('', `Cálculo ${calculo.id}. Resumen orientativo: valide con un técnico antes de instalar.`);
+    lineas.push('', `Calculo ${calculo.id}. Resumen orientativo: valide con un tcnico antes de instalar.`);
     return lineas.join('\n');
 }
 
@@ -277,14 +274,14 @@ export async function procesarSolicitud(texto, opciones = {}) {
         let avisoPresupuesto = null;
 
         if (Inventory.db?.readyState !== 1) {
-            avisoPresupuesto = 'El inventario de Falcón no está conectado; el presupuesto queda pendiente.';
+            avisoPresupuesto = 'El inventario de Falcon no est conectado; el presupuesto queda pendiente.';
         } else {
             try {
                 cotizacion = await cotizarCalculo(calculo.id);
             } catch (error) {
                 avisoPresupuesto = error instanceof SolarError && error.code === 'SIN_STOCK_LOCAL'
                     ? 'No hay stock local suficiente para cubrir todo el sistema; el presupuesto queda pendiente.'
-                    : 'No pude consultar el inventario de Falcón en este momento; el presupuesto queda pendiente.';
+                    : 'No pude consultar el inventario de Falcon en este momento; el presupuesto queda pendiente.';
             }
         }
 
@@ -316,7 +313,7 @@ export async function enviarMensaje(chatId, texto, token = tokenTelegram()) {
         };
     }
     if (!chatId) {
-        return { ok: false, code: 'CHAT_ID_REQUERIDO', mensaje: 'No se indicó el chat de destino.' };
+        return { ok: false, code: 'CHAT_ID_REQUERIDO', mensaje: 'No se indico el chat de destino.' };
     }
 
     try {
@@ -358,9 +355,9 @@ export async function procesarUpdate(update, token = tokenTelegram()) {
         let respuesta;
 
         if (/^\/(start|ayuda|help)\b/i.test(texto)) {
-            respuesta = ['¡Hola! Soy SolarParaguaná IA.', AYUDA].join('\n\n');
+            respuesta = ['Hola! Soy SolarParaguan IA.', AYUDA].join('\n\n');
         } else if (!texto && mensaje.photo) {
-            respuesta = 'Recibí la foto. Para el dimensionamiento, escríbeme el consumo en kWh o la lista de equipos. Las fotos se procesan en la web mediante POST /api/solar/ocr-parse.';
+            respuesta = 'Recib la foto. Para el dimensionamiento, escrbeme el consumo en kWh o la lista de equipos. Las fotos se procesan en la web mediante POST /api/solar/ocr-parse.';
         } else if (!texto) {
             respuesta = AYUDA;
         } else {
@@ -414,7 +411,7 @@ export async function ejecutarHerramienta(nombre, argumentos = {}, contexto = {}
                 herramienta: nombre,
                 resultado: calculo,
                 mensajeTelegram:
-                    `Cálculo ${calculo.id}: ${calculo.consumo.diarioKWh} kWh/día, ` +
+                    `Calculo ${calculo.id}: ${calculo.consumo.diarioKWh} kWh/dia, ` +
                     `${calculo.calculation.totalPanels} paneles de 550 W e inversor ` +
                     `${calculo.calculation.recommendedInverterKva} kVA.`
             };
@@ -428,7 +425,7 @@ export async function ejecutarHerramienta(nombre, argumentos = {}, contexto = {}
             return {
                 herramienta: nombre,
                 resultado: cotizacion,
-                mensajeTelegram: `Cotización ${cotizacion.id} emitida por ${etiquetaMonto(cotizacion.presupuesto)}.`
+                mensajeTelegram: `Cotizacion ${cotizacion.id} emitida por ${etiquetaMonto((cotizacion.budget || cotizacion.presupuesto))}.`
             };
         } catch (error) {
             return { herramienta: nombre, resultado: null, mensajeTelegram: mensajeLegible(error) };
@@ -440,23 +437,28 @@ export async function ejecutarHerramienta(nombre, argumentos = {}, contexto = {}
                 return {
                     herramienta: nombre,
                     resultado: [],
-                    mensajeTelegram: 'El inventario local no está conectado en este momento.'
+                    mensajeTelegram: 'El inventario local no est conectado en este momento.'
                 };
             }
 
             const filtro = {};
-            if (args.tipo) filtro.categoria = String(args.tipo);
-            if (args.almacen) {
-                if (!ALMACENES.includes(args.almacen)) {
+            const category = args.category || args.tipo;
+            if (category) {
+                const catMap = { panel: 'panel', inversor: 'inverter', inverter: 'inverter', bateria: 'battery', battery: 'battery', accesorio: 'accessory', accessory: 'accessory' };
+                filtro.category = catMap[String(category)] || String(category);
+            }
+            const warehouse = args.warehouse || args.almacen;
+            if (warehouse) {
+                if (!WAREHOUSES.includes(warehouse)) {
                     return {
                         herramienta: nombre,
                         resultado: null,
-                        mensajeTelegram: 'El almacén indicado no existe. Use Coro o Punto Fijo.'
+                        mensajeTelegram: 'El almacen indicado no existe. Use Coro o Punto Fijo.'
                     };
                 }
-                filtro.almacenes = [args.almacen];
+                filtro['stock.warehouse'] = warehouse;
             }
-            const items = await Inventory.findDisponibles(filtro);
+            const items = await Inventory.findAvailable(filtro);
             return {
                 herramienta: nombre,
                 resultado: items,
@@ -514,7 +516,7 @@ export function createTelegramRouter() {
                 401,
                 'MCP_TOKEN_INVALIDO',
                 'No tiene acceso al registro de herramientas.',
-                'Envíe Authorization: Bearer <MCP_SERVICE_TOKEN>.'
+                'Enve Authorization: Bearer <MCP_SERVICE_TOKEN>.'
             );
         }
         return res.status(200).json({ herramientas: HERRAMIENTAS, modo: acceso.modo });
@@ -528,7 +530,7 @@ export function createTelegramRouter() {
                 401,
                 'MCP_TOKEN_INVALIDO',
                 'No tiene permiso para ejecutar herramientas.',
-                'Envíe Authorization: Bearer <MCP_SERVICE_TOKEN>.'
+                'Enve Authorization: Bearer <MCP_SERVICE_TOKEN>.'
             );
         }
         const resultado = await ejecutarHerramienta(
@@ -555,7 +557,7 @@ export function createTelegramRouter() {
         res.status(200).json({ ok: true });
         setImmediate(() => {
             procesarUpdate(req.body).catch((error) => {
-                console.warn('[telegram] Fallo asíncrono en webhook:', error?.message ?? error);
+                console.warn('[telegram] Fallo asncrono en webhook:', error?.message ?? error);
             });
         });
         return undefined;
@@ -567,7 +569,7 @@ export function createTelegramRouter() {
 export function startTelegramPolling() {
     const token = tokenTelegram();
     if (!token) {
-        console.warn('[telegram] TELEGRAM_BOT_TOKEN no configurado: el bot queda desactivado, el servidor continúa activo.');
+        console.warn('[telegram] TELEGRAM_BOT_TOKEN no configurado: el bot queda desactivado, el servidor continua activo.');
         return { started: false, reason: 'TELEGRAM_TOKEN_MISSING' };
     }
 
@@ -599,7 +601,7 @@ export function startTelegramPolling() {
     };
 
     ciclo().catch((error) => {
-        console.warn('[telegram] El ciclo de polling terminó:', error?.message ?? error);
+        console.warn('[telegram] El ciclo de polling termin:', error?.message ?? error);
     });
 
     console.log('[telegram] Bot iniciado en modo long polling.');

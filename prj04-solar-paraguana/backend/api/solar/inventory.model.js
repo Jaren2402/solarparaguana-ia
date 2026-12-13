@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
 
-export const CATEGORIAS = ['panel', 'inversor', 'bateria', 'accesorio'];
-export const ALMACENES = ['Coro', 'Punto Fijo'];
-const UNIDADES = ['Wp', 'kVA', 'Ah', 'kWh', 'und'];
-const MONEDAS = ['USD', 'VES'];
+export const INVENTORY_CATEGORIES = ['panel', 'inverter', 'battery', 'accessory'];
+export const WAREHOUSES = ['Coro', 'Punto Fijo'];
+const UNITS = ['Wp', 'kVA', 'Ah', 'kWh', 'unit'];
+const CURRENCIES = ['USD', 'VES'];
 
 const inventorySchema = new mongoose.Schema(
     {
@@ -14,64 +14,64 @@ const inventorySchema = new mongoose.Schema(
             trim: true,
             uppercase: true
         },
-        categoria: {
+        category: {
             type: String,
-            enum: CATEGORIAS,
+            enum: INVENTORY_CATEGORIES,
             required: true
         },
-        marca: {
+        brand: {
             type: String,
             required: true,
             trim: true
         },
-        modelo: {
+        model: {
             type: String,
             required: true,
             trim: true
         },
-        capacidad: {
-            valor: {
+        capacity: {
+            value: {
                 type: Number,
                 required: true,
                 min: 0
             },
-            unidad: {
+            unit: {
                 type: String,
-                enum: UNIDADES,
+                enum: UNITS,
                 required: true
             }
         },
-        voltajeNominalV: {
+        nominalVoltageV: {
             type: Number,
             min: 0,
             default: null
         },
-        precio: {
-            monto: {
+        price: {
+            amount: {
                 type: Number,
                 required: true,
                 min: 0
             },
-            moneda: {
+            currency: {
                 type: String,
-                enum: MONEDAS,
+                enum: CURRENCIES,
                 default: 'USD'
             }
         },
         stock: {
-            almacen: {
+            warehouse: {
                 type: String,
-                enum: ALMACENES,
+                enum: WAREHOUSES,
                 required: true
             },
-            disponible: {
+            available: {
                 type: Number,
                 required: true,
                 min: 0,
                 default: 0
             }
         },
-        vigente: {
+        status: {
             type: Boolean,
             default: true
         }
@@ -83,66 +83,66 @@ const inventorySchema = new mongoose.Schema(
     }
 );
 
-inventorySchema.virtual('disponible').get(function disponible() {
-    return this.vigente && this.stock.disponible > 0;
+inventorySchema.virtual('isAvailable').get(function isAvailable() {
+    return this.status && this.stock.available > 0;
 });
 
-inventorySchema.statics.findDisponibles = function findDisponibles(filtro = {}) {
-    const { almacenes = ALMACENES, ...resto } = filtro;
-    const consulta = {
-        ...resto,
-        vigente: true,
-        'stock.almacen': { $in: almacenes },
-        'stock.disponible': { $gt: 0 }
+inventorySchema.statics.findAvailable = function findAvailable(filter = {}) {
+    const { warehouses = WAREHOUSES, ...rest } = filter;
+    const query = {
+        ...rest,
+        status: true,
+        'stock.warehouse': { $in: warehouses },
+        'stock.available': { $gt: 0 }
     };
-    return this.find(consulta).lean();
+    return this.find(query).lean();
 };
 
-inventorySchema.statics.agruparPorEquipo = function agruparPorEquipo(items) {
-    const grupos = new Map();
+inventorySchema.statics.groupByEquipment = function groupByEquipment(items) {
+    const groups = new Map();
 
     items.forEach((item) => {
-        const clave = [
-            item.categoria,
-            item.marca,
-            item.modelo,
-            item.capacidad?.valor,
-            item.capacidad?.unidad
+        const key = [
+            item.category,
+            item.brand,
+            item.model,
+            item.capacity?.value,
+            item.capacity?.unit
         ].join('|');
 
-        if (!grupos.has(clave)) {
-            grupos.set(clave, {
-                categoria: item.categoria,
-                marca: item.marca,
-                modelo: item.modelo,
-                capacidad: { ...item.capacidad },
-                voltajeNominalV: item.voltajeNominalV,
-                precio: { ...item.precio },
+        if (!groups.has(key)) {
+            groups.set(key, {
+                category: item.category,
+                brand: item.brand,
+                model: item.model,
+                capacity: { ...item.capacity },
+                nominalVoltageV: item.nominalVoltageV,
+                price: { ...item.price },
                 skus: new Set(),
-                almacenes: new Set(),
+                warehouses: new Set(),
                 totalStock: 0
             });
         }
 
-        const grupo = grupos.get(clave);
-        grupo.totalStock += item.stock.disponible;
-        grupo.almacenes.add(item.stock.almacen);
-        if (item.sku) grupo.skus.add(item.sku);
-        if (item.precio.monto < grupo.precio.monto) {
-            grupo.precio = { ...item.precio };
+        const group = groups.get(key);
+        group.totalStock += item.stock.available;
+        group.warehouses.add(item.stock.warehouse);
+        if (item.sku) group.skus.add(item.sku);
+        if (item.price.amount < group.price.amount) {
+            group.price = { ...item.price };
         }
     });
 
-    return [...grupos.values()]
-        .map((grupo) => ({
-            ...grupo,
-            sku: [...grupo.skus][0] ?? null,
-            almacenes: [...grupo.almacenes]
+    return [...groups.values()]
+        .map((group) => ({
+            ...group,
+            sku: [...group.skus][0] ?? null,
+            warehouses: [...group.warehouses]
         }))
-        .sort((a, b) => a.precio.monto - b.precio.monto || a.almacenes[0].localeCompare(b.almacenes[0]));
+        .sort((a, b) => a.price.amount - b.price.amount || a.warehouses[0].localeCompare(b.warehouses[0]));
 };
 
-inventorySchema.index({ categoria: 1, 'stock.almacen': 1, vigente: 1 });
+inventorySchema.index({ category: 1, 'stock.warehouse': 1, status: 1 });
 
 const Inventory = mongoose.models.Inventory || mongoose.model('Inventory', inventorySchema);
 

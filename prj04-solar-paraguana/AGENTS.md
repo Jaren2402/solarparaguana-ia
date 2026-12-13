@@ -4,6 +4,21 @@ Este documento es la **Guía Maestra y Estándar de Desarrollo** para cualquier 
 
 ---
 
+## 0. PROTOCOLO DE EFICIENCIA (OBLIGATORIO)
+
+Objetivo: completar la tarea concreta gastando el mínimo contexto/tokens. Aplica a todo agente y sesión.
+
+1. **No leer archivos completos**: localizar con `grep`/`Select-String` y leer solo el rango necesario.
+2. **Edits pequeños y únicos**; prohibido scripts gigantes de reemplazo multi-archivo (frágiles y costosos).
+3. **Validar en lote**: un `node --check` para todos los archivos tocados + un smoke test al final.
+4. **Salidas cortas**: `tail`/líneas clave; no volcar diffs, JSON ni logs completos.
+5. **Actualizar `memory/<fase>.md`** (hecho/pendiente, ≤10 líneas) al empezar y al terminar.
+6. **Consultar `memory/` antes de buscar en el código**; no re-explorar lo ya verificado.
+7. **Un paso por vez**: hacer → verificar → documentar; no abrir frentes sin cerrar el actual.
+8. **No inventar alcance**: ceñirse al PDF/feedback del profesor y a lo pedido por el usuario.
+
+---
+
 ## 1. ESTRUCTURA DE CARPETAS DEL ECOSISTEMA Y SUB-AGENTES
 
 Todo proyecto debe organizarse en la raíz siguiendo esta jerarquía modular para garantizar el aislamiento de responsabilidades y el aprendizaje continuo:

@@ -7,7 +7,7 @@ const port = process.env.PORT || 18504;
 
 server.listen(port);
 
-// En producción cargamos el inventario de Coro / Punto Fijo al arrancar.
+// En produccion cargamos el inventario de Coro / Punto Fijo al arrancar.
 // Es idempotente (upsert por sku) y no detiene la API si MongoDB falla.
 if (process.env.NODE_ENV === 'production' && process.env.MONGO_URI) {
     seedInventory({ disconnect: false })

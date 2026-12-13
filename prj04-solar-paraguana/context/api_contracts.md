@@ -1,8 +1,8 @@
-# SolarParaguaná IA — Contratos de API
+# SolarParaguana IA - Contratos de API
 
-> Contratos vigentes del backend (Sprint 1). No incluye código fuente.
+> Contratos vigentes del backend (Sprint 1). No incluye cdigo fuente.
 > Referencias: `AGENTS.md`, `context/system_context.md`, `context/business_rules.md`.
-> **Base desplegada (producción):** `https://solarparaguana-ia-production.up.railway.app`.
+> **Base desplegada (produccin):** `https://solarparaguana-ia-production.up.railway.app`.
 > El prefijo `/api` y `/microservices/telegram` se aplica sobre esa base.
 > Las rutas `/api/solar/calculate` y `/api/energy/calculate` son alias del mismo
 > controlador; la primera coincide con el Prompt 4.1 del Manual Maestro.
@@ -12,29 +12,28 @@
 - **Base:** `/api` para el dominio de negocio; `/microservices/telegram` para el
   conector MCP de Telegram.
 - **Formato:** `application/json; charset=utf-8`. El endpoint de OCR admite
-  además `multipart/form-data` para la imagen.
-- **Autenticación:** `Authorization: Bearer <JWT>` en todas las rutas `/api/*`,
-  salvo `GET /api/energy/constants`, que es pública.
+  adems `multipart/form-data` para la imagen.
+- **Autenticacion (JWT):** `POST /api/auth/register` y `POST /api/auth/login` devuelven `token`. Enviar `Authorization: Bearer <token>` en rutas protegidas. Rutas publicas (flujo web/MCP): `GET /api/energy/constants`, `POST /api/energy/calculate`, `POST /api/solar/calculate`, `POST /api/solar/ocr-parse`, `POST /api/solar/ocr-confirm`, `POST /api/solar/quote`. Ruta protegida: `GET /api/inventory` (requiere sesion).
 - **Roles:** `cliente`, `tecnico`, `admin`. La sobreescritura de constantes
-  físicas requiere rol `tecnico` o `admin`.
+  fisicas requiere rol `tecnico` o `admin` (validado en el clculo cuando se enva `constantes`).
 - **Identificadores:** prefijos `calc_`, `ocr_`, `cot_`, `inv_`.
 - **Fechas:** ISO 8601 en UTC (`2026-11-21T14:30:00Z`).
 - **Montos:** objeto `{ "monto": 180, "moneda": "USD" }`; no se mezclan monedas
-  en un mismo total sin conversión explícita.
+  en un mismo total sin conversin explcita.
 - **Trazabilidad:** toda respuesta incluye `id` y, en errores, `traceId`.
 
 ### 1.1 Resumen de endpoints
 
-| Método | Ruta | Descripción | Auth | Éxito |
+| Mtodo | Ruta | Descripcin | Auth | xito |
 | --- | --- | --- | --- | --- |
-| `GET` | `/api/energy/constants` | Constantes de Falcón y parámetros por defecto | No | `200` |
-| `POST` | `/api/energy/calculate` | Cálculo y dimensionamiento fotovoltaico | Sí | `200` |
-| `POST` | `/api/solar/calculate` | Alias del cálculo (Manual Maestro / Kotlin) | Sí | `200` |
-| `POST` | `/api/solar/ocr-parse` | Subir imagen y extraer datos (borrador OCR) | Sí | `201` |
-| `POST` | `/api/solar/ocr-confirm` | Confirmar o editar campos extraídos | Sí | `200` |
-| `GET` | `/api/inventory` | Consultar stock local (Coro / Punto Fijo) | Sí | `200` |
-| `POST` | `/api/solar/quote` | Emitir cotización con stock disponible | Sí | `201` |
-| `POST` | `/microservices/telegram/webhook` | Recepción de updates de Telegram | Secreto MCP | `200` |
+| `GET` | `/api/energy/constants` | Constantes de Falcon y parametros por defecto | No | `200` |
+| `POST` | `/api/energy/calculate` | Calculo y dimensionamiento fotovoltaico | No (token opcional) | `200` |
+| `POST` | `/api/solar/calculate` | Alias del calculo (Manual Maestro / Kotlin) | No (token opcional) | `200` |
+| `POST` | `/api/solar/ocr-parse` | Subir imagen y extraer datos (borrador OCR) | No | `201` |
+| `POST` | `/api/solar/ocr-confirm` | Confirmar o editar campos extraidos | No | `200` |
+| `GET` | `/api/inventory` | Consultar stock local (Coro / Punto Fijo) | Si (Bearer) | `200` |
+| `POST` | `/api/solar/quote` | Emitir cotizacion con stock disponible | No (token opcional) | `201` |
+| `POST` | `/microservices/telegram/webhook` | Recepcin de updates de Telegram | Secreto MCP | `200` |
 | `GET` | `/microservices/telegram/health` | Estado del conector | No | `200` |
 | `GET` | `/microservices/telegram/mcp/tools` | Registro de herramientas MCP | Token de servicio | `200` |
 | `POST` | `/microservices/telegram/mcp/tools/:nombre` | Ejecutar herramienta MCP | Token de servicio | `200` |
@@ -45,7 +44,7 @@
 {
   "error": {
     "code": "VALIDATION_ERROR",
-    "message": "La potencia indicada no es válida.",
+    "message": "La potencia indicada no es vlida.",
     "suggestion": "Use un valor entre 1 y 10000 vatios.",
     "details": [
       { "field": "equipos[0].potenciaW", "message": "Debe ser mayor que cero." }
@@ -56,26 +55,26 @@
 ```
 
 Los mensajes son legibles para el usuario final e incluyen sugerencia de
-corrección, según `AGENTS.md` (sección 7, modo BUILD).
+correccin, segun `AGENTS.md` (seccin 7, modo BUILD).
 
-### 1.3 Códigos de estado HTTP
+### 1.3 Cdigos de estado HTTP
 
-| Código | Uso en SolarParaguaná IA |
+| Cdigo | Uso en SolarParaguana IA |
 | --- | --- |
-| `200 OK` | Consultas y cálculos exitosos; confirmación OCR; webhook Telegram |
-| `201 Created` | Borrador OCR creado; cotización emitida |
+| `200 OK` | Consultas y clculos exitosos; confirmacin OCR; webhook Telegram |
+| `201 Created` | Borrador OCR creado; cotizacin emitida |
 | `400 Bad Request` | JSON malformado, campos ausentes, valores negativos/cero o fuera de rango |
-| `401 Unauthorized` | JWT ausente, expirado o inválido |
+| `401 Unauthorized` | JWT ausente, expirado o invalido (en rutas protegidas) |
 | `403 Forbidden` | Rol sin permiso para sobreescribir constantes |
 | `404 Not Found` | `ocr_`, `calc_` o `cot_` inexistente |
-| `409 Conflict` | OCR ya confirmado o cotización sin stock local equivalente |
-| `413 Payload Too Large` | Imagen OCR mayor al límite (10 MB propuestos) |
+| `409 Conflict` | OCR ya confirmado o cotizacin sin stock local equivalente |
+| `413 Payload Too Large` | Imagen OCR mayor al lmite (10 MB propuestos) |
 | `415 Unsupported Media Type` | Imagen OCR que no sea JPEG, PNG o WebP |
-| `422 Unprocessable Entity` | Cálculo con OCR sin confirmar o campos confirmados incompletos |
-| `429 Too Many Requests` | Límite de tasa excedido (JWT o webhook Telegram) |
+| `422 Unprocessable Entity` | Clculo con OCR sin confirmar o campos confirmados incompletos |
+| `429 Too Many Requests` | Lmite de tasa excedido (rate limit API / webhook Telegram) |
 | `500 Internal Server Error` | Fallo no controlado; siempre con `traceId` |
 
-## 2. Cálculo energético y dimensionamiento
+## 2. Clculo energtico y dimensionamiento
 
 ### 2.1 `GET /api/energy/constants`
 
@@ -117,7 +116,7 @@ Cuerpo (se usa `equipos` **o** `consumoMensualKWh`; no ambos):
 }
 ```
 
-Si `origen = "OCR"` se exige `ocrId` y que ese borrador esté `confirmado`:
+Si `origen = "OCR"` se exige `ocrId` y que ese borrador est `confirmado`:
 
 ```json
 { "origen": "OCR", "ocrId": "ocr_7c2e", "cargaPicoKW": 3 }
@@ -163,7 +162,7 @@ Respuesta `200`:
     "ocrId": null,
     "constantesUsadas": { "hsp": 6.0, "eficienciaGlobal": 0.80, "factorSeguridadInversor": 1.25 },
     "formulas": {
-      "consumoDiario": "Σ(P_i × h_i) / 1000",
+      "consumoDiario": "(P_i x h_i) / 1000",
       "inversorKVA": "kW / FP"
     }
   },
@@ -171,19 +170,19 @@ Respuesta `200`:
 }
 ```
 
-**Errores propios:** `400` si potencia, horas o voltaje están fuera de los
-rangos de `business_rules.md`; `422` con código `OCR_PENDIENTE_CONFIRMACION`
-si `origen = "OCR"` y el borrador no está confirmado; `403` si se envían
+**Errores propios:** `400` si potencia, horas o voltaje estn fuera de los
+rangos de `business_rules.md`; `422` con cdigo `OCR_PENDIENTE_CONFIRMACION`
+si `origen = "OCR"` y el borrador no est confirmado; `403` si se envan
 constantes sobreescritas sin rol `tecnico`.
 
 ## 3. Procesamiento OCR
 
 ### 3.1 `POST /api/solar/ocr-parse`
 
-`multipart/form-data`: campo `imagen` (también acepta `file` o `image`;
-JPEG/PNG/WebP, ≤ 10 MB) y `tipo` (`factura` | `etiqueta`).
+`multipart/form-data`: campo `imagen` (tambin acepta `file` o `image`;
+JPEG/PNG/WebP,  10 MB) y `tipo` (`factura` | `etiqueta`).
 
-Respuesta `201` — siempre en estado `pendiente_confirmacion`:
+Respuesta `201` - siempre en estado `pendiente_confirmacion`:
 
 ```json
 {
@@ -200,8 +199,8 @@ Respuesta `201` — siempre en estado `pendiente_confirmacion`:
 }
 ```
 
-> El borrador queda en memoria del proceso durante la sesión; se pierde al
-> reiniciar el servidor. La confirmación es obligatoria antes de calcular.
+> El borrador queda en memoria del proceso durante la sesin; se pierde al
+> reiniciar el servidor. La confirmacin es obligatoria antes de calcular.
 
 ### 3.2 `POST /api/solar/ocr-confirm`
 
@@ -236,16 +235,16 @@ Respuesta `200`:
 }
 ```
 
-**Errores propios:** `422` con código `OCR_NO_CONFIRMADO` si `confirmado` es
-`false`; `422` con código `CAMPOS_OCR_INVALIDOS` si faltan campos obligatorios;
-`409` con código `OCR_YA_CONFIRMADO` si se intenta confirmar dos veces; `404`
-si el id no existe; `400/413/415` por validación de imagen.
+**Errores propios:** `422` con cdigo `OCR_NO_CONFIRMADO` si `confirmado` es
+`false`; `422` con cdigo `CAMPOS_OCR_INVALIDOS` si faltan campos obligatorios;
+`409` con cdigo `OCR_YA_CONFIRMADO` si se intenta confirmar dos veces; `404`
+si el id no existe; `400/413/415` por validacin de imagen.
 
-> Regla crítica: ningún campo con `origen = OCR` puede alimentar
+> Regla crtica: ningn campo con `origen = OCR` puede alimentar
 > `POST /api/energy/calculate` mientras el estado sea
 > `pendiente_confirmacion`.
 
-## 4. Cotización con inventario local
+## 4. Cotizacin con inventario local
 
 ### 4.1 `GET /api/inventory`
 
@@ -322,9 +321,9 @@ Respuesta `201`:
 }
 ```
 
-**Errores propios:** `404` si `calculoId` no existe; `409` con código
+**Errores propios:** `404` si `calculoId` no existe; `409` con cdigo
 `SIN_STOCK_LOCAL` cuando no hay equivalente con `disponible > 0` en Coro ni en
-Punto Fijo; `409` con código `MONEDA_MIXTA` si los ítems seleccionados mezclan
+Punto Fijo; `409` con cdigo `MONEDA_MIXTA` si los tems seleccionados mezclan
 monedas.
 
 > La consulta posterior de cotizaciones (`GET /api/solar/quote/:id`) queda
@@ -336,7 +335,7 @@ monedas.
 
 - Cabecera obligatoria: `X-Telegram-Bot-Api-Secret-Token`.
 - Cuerpo: `Update` de Telegram (`message`, `photo`, `callback_query`).
-- Respuesta inmediata `200`: `{ "ok": true }`. El procesamiento es asíncrono.
+- Respuesta inmediata `200`: `{ "ok": true }`. El procesamiento es asincrono.
 - Error `401` si el secreto no coincide; `429` si excede la tasa.
 
 ### 5.2 `GET /microservices/telegram/health`
@@ -362,7 +361,7 @@ Respuesta `200` con el registro de herramientas: `extraer_ocr`,
 
 ### 5.4 `POST /microservices/telegram/mcp/tools/:nombre`
 
-Cuerpo genérico:
+Cuerpo genrico:
 
 ```json
 {
@@ -392,23 +391,23 @@ Respuesta `200`:
 
 ### 5.5 Flujo conversacional
 
-1. El usuario envía una foto al bot → `webhook` → `extraer_ocr`.
+1. El usuario enva una foto al bot  `webhook`  `extraer_ocr`.
 2. El bot responde con el borrador y botones inline **Confirmar / Editar**.
-3. El `callback_query` → `confirmar_ocr` (exigencia explícita).
+3. El `callback_query`  `confirmar_ocr` (exigencia explcita).
 4. `calcular` usa el `ocrId` confirmado y devuelve el resumen del dimensionamiento.
-5. `cotizar` consulta inventario de Coro/Punto Fijo y envía la propuesta.
+5. `cotizar` consulta inventario de Coro/Punto Fijo y enva la propuesta.
 6. Si no hay stock, el bot informa que la propuesta no es cotizable, sin precio.
 
 ## 6. Eventos en tiempo real (alcance inicial)
 
-Vía Socket.IO, según `AGENTS.md`: `ocr:actualizado`, `calculo:listo` y
+Va Socket.IO, segun `AGENTS.md`: `ocr:actualizado`, `calculo:listo` y
 `cotizacion:emitida`. Cada evento se publica enviando el `id` del recurso y su
-estado. Su implementación queda pendiente de aprobación.
+estado. Su implementacin queda pendiente de aprobacin.
 
-## 7. Decisiones pendientes de aprobación
+## 7. Decisiones pendientes de aprobacin
 
-- Límite de tamaño de imagen OCR: 10 MB.
+- Lmite de tamano de imagen OCR: 10 MB.
 - Formatos de imagen: JPEG, PNG, WebP.
 - Uso de `vigenciaDias = 15` por defecto.
-- Política de rate limit por JWT y por webhook.
-- Habilitación de los eventos Socket.IO de la sección 6.
+- Politica de rate limit por IP (API) y por webhook (Telegram).
+- Habilitacin de los eventos Socket.IO de la seccin 6.

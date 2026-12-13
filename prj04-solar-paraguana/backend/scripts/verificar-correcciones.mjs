@@ -1,5 +1,5 @@
 /**
- * VerificaciÃ³n de regresiÃ³n de las dos correcciones del Avance 1:
+ * Verificacin de regresin de las dos correcciones del Avance 1:
  *   1) POST /api/solar/ocr-confirm rechaza confirmado:false con 422.
  *   2) La herramienta MCP "calcular" usa equipos/ocrId en vez del texto de ayuda.
  *
@@ -133,7 +133,7 @@ async function main() {
         servidor.stdout.on('data', (c) => { logs += c.toString(); });
         servidor.stderr.on('data', (c) => { logs += c.toString(); });
         if (!(await esperarServidor())) {
-            throw new Error(`El servidor no arrancÃ³.\n${logs}`);
+            throw new Error(`El servidor no arranc.\n${logs}`);
         }
     }
 
@@ -184,13 +184,13 @@ async function main() {
         );
 
         const lineas = [
-            'SolarParaguanÃ¡ IA â€” VerificaciÃ³n de correcciones',
+            'SolarParaguan IA  Verificacin de correcciones',
             `Fecha: ${new Date().toISOString()}`,
             `Base: ${baseUrl || `http://${host}:${port}`}`,
             '',
             ...resultados.map((r) =>
                 `[${r.ok ? 'PASS' : 'FAIL'}] ${r.nombre}: HTTP ${r.estado} ` +
-                `(esperado ${r.esperado}) â€” ${r.detalle}`
+                `(esperado ${r.esperado})  ${r.detalle}`
             )
         ];
         const pasadas = resultados.filter((r) => r.ok).length;
