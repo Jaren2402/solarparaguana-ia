@@ -1,0 +1,312 @@
+{
+  "warehouses": [
+    "Coro",
+    "Punto Fijo"
+  ],
+  "items": [
+    {
+      "sku": "PAN-JINKO-550-CORO",
+      "category": "panel",
+      "brand": "Jinko Solar",
+      "model": "Tiger Neo N-Type 550 W",
+      "powerWp": 550,
+      "capacityKVA": null,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 120
+      },
+      "available": true,
+      "price": {
+        "amount": 165,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "PAN-JINKO-550-PFJ",
+      "category": "panel",
+      "brand": "Jinko Solar",
+      "model": "Tiger Neo N-Type 550 W",
+      "powerWp": 550,
+      "capacityKVA": null,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Punto Fijo",
+        "available": 86
+      },
+      "available": true,
+      "price": {
+        "amount": 168,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "INV-MUST-3KW-CORO",
+      "category": "inverter",
+      "brand": "Must",
+      "model": "PV18-3024 3 kW senoidal pura",
+      "powerWp": null,
+      "capacityKVA": 3.3,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 18
+      },
+      "available": true,
+      "price": {
+        "amount": 340,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "INV-MUST-3KW-PFJ",
+      "category": "inverter",
+      "brand": "Must",
+      "model": "PV18-3024 3 kW senoidal pura",
+      "powerWp": null,
+      "capacityKVA": 3.3,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Punto Fijo",
+        "available": 11
+      },
+      "available": true,
+      "price": {
+        "amount": 348,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "INV-GROWATT-3KW-CORO",
+      "category": "inverter",
+      "brand": "Growatt",
+      "model": "SPF 3000 TL 3 kW senoidal pura",
+      "powerWp": null,
+      "capacityKVA": 3.3,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 9
+      },
+      "available": true,
+      "price": {
+        "amount": 395,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "INV-MUST-5KW-CORO",
+      "category": "inverter",
+      "brand": "Must",
+      "model": "PV18-5048 5 kW senoidal pura",
+      "powerWp": null,
+      "capacityKVA": 5.6,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 14
+      },
+      "available": true,
+      "price": {
+        "amount": 520,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "INV-MUST-5KW-PFJ",
+      "category": "inverter",
+      "brand": "Must",
+      "model": "PV18-5048 5 kW senoidal pura",
+      "powerWp": null,
+      "capacityKVA": 5.6,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Punto Fijo",
+        "available": 7
+      },
+      "available": true,
+      "price": {
+        "amount": 535,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "INV-GROWATT-5KW-CORO",
+      "category": "inverter",
+      "brand": "Growatt",
+      "model": "SPF 5000 ES 5 kW senoidal pura",
+      "powerWp": null,
+      "capacityKVA": 5.6,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 6
+      },
+      "available": true,
+      "price": {
+        "amount": 610,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "INV-GROWATT-5KW-PFJ",
+      "category": "inverter",
+      "brand": "Growatt",
+      "model": "SPF 5000 ES 5 kW senoidal pura",
+      "powerWp": null,
+      "capacityKVA": 5.6,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Punto Fijo",
+        "available": 5
+      },
+      "available": true,
+      "price": {
+        "amount": 625,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "BAT-FELICITY-48V100-CORO",
+      "category": "battery",
+      "brand": "Felicity",
+      "model": "Lithium LiFePO4 48 V 100 Ah con BMS",
+      "powerWp": null,
+      "capacityKVA": null,
+      "capacityAh": 100,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 40
+      },
+      "available": true,
+      "price": {
+        "amount": 980,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "BAT-FELICITY-48V100-PFJ",
+      "category": "battery",
+      "brand": "Felicity",
+      "model": "Lithium LiFePO4 48 V 100 Ah con BMS",
+      "powerWp": null,
+      "capacityKVA": null,
+      "capacityAh": 100,
+      "stock": {
+        "warehouse": "Punto Fijo",
+        "available": 25
+      },
+      "available": true,
+      "price": {
+        "amount": 995,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "BAT-FELICITY-48V200-CORO",
+      "category": "battery",
+      "brand": "Felicity",
+      "model": "Lithium LiFePO4 48 V 200 Ah con BMS",
+      "powerWp": null,
+      "capacityKVA": null,
+      "capacityAh": 200,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 12
+      },
+      "available": true,
+      "price": {
+        "amount": 1750,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "BAT-GEL-12V200-CORO",
+      "category": "battery",
+      "brand": "Volt",
+      "model": "Gel 12 V 200 Ah",
+      "powerWp": null,
+      "capacityKVA": null,
+      "capacityAh": 200,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 60
+      },
+      "available": true,
+      "price": {
+        "amount": 210,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "ACC-MPPT60-CORO",
+      "category": "accessory",
+      "brand": "Epever",
+      "model": "Controlador MPPT 60 A",
+      "powerWp": null,
+      "capacityKVA": null,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 20
+      },
+      "available": true,
+      "price": {
+        "amount": 180,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "ACC-ESTRUCTURA-CORO",
+      "category": "accessory",
+      "brand": "SolarParaguana",
+      "model": "Estructura metalica para 4 paneles",
+      "powerWp": null,
+      "capacityKVA": null,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 30
+      },
+      "available": true,
+      "price": {
+        "amount": 145,
+        "currency": "USD"
+      },
+      "status": true
+    },
+    {
+      "sku": "ACC-CABLEADO-PFJ",
+      "category": "accessory",
+      "brand": "SolarParaguana",
+      "model": "Kit cableado solar 10 mm2",
+      "powerWp": null,
+      "capacityKVA": null,
+      "capacityAh": null,
+      "stock": {
+        "warehouse": "Punto Fijo",
+        "available": 35
+      },
+      "available": true,
+      "price": {
+        "amount": 75,
+        "currency": "USD"
+      },
+      "status": true
+    }
+  ]
+}

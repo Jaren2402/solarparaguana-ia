@@ -1,0 +1,87 @@
+{
+  "id": "cot_e3504bf9",
+  "estado": "emitida",
+  "calculoId": "calc_4af0fd4b",
+  "vigencia": "2026-12-28",
+  "validUntil": "2026-12-28",
+  "warehouses": [
+    "Coro",
+    "Punto Fijo"
+  ],
+  "items": [
+    {
+      "type": "panel",
+      "sku": "PAN-JINKO-550-CORO",
+      "brand": "Jinko Solar",
+      "model": "Tiger Neo N-Type 550 W",
+      "capacity": {
+        "value": 550,
+        "unit": "Wp"
+      },
+      "quantity": 5,
+      "unitPrice": {
+        "amount": 165,
+        "currency": "USD"
+      },
+      "subtotal": {
+        "amount": 825,
+        "currency": "USD"
+      },
+      "warehouses": [
+        "Coro",
+        "Punto Fijo"
+      ]
+    },
+    {
+      "type": "inverter",
+      "sku": "INV-MUST-5KW-CORO",
+      "brand": "Must",
+      "model": "PV18-5048 5 kW senoidal pura",
+      "capacity": {
+        "value": 5.6,
+        "unit": "kVA"
+      },
+      "quantity": 1,
+      "unitPrice": {
+        "amount": 520,
+        "currency": "USD"
+      },
+      "subtotal": {
+        "amount": 520,
+        "currency": "USD"
+      },
+      "warehouses": [
+        "Coro",
+        "Punto Fijo"
+      ]
+    },
+    {
+      "type": "battery",
+      "sku": "BAT-GEL-12V200-CORO",
+      "brand": "Volt",
+      "model": "Gel 12 V 200 Ah",
+      "capacity": {
+        "value": 200,
+        "unit": "Ah"
+      },
+      "quantity": 12,
+      "unitPrice": {
+        "amount": 210,
+        "currency": "USD"
+      },
+      "subtotal": {
+        "amount": 2520,
+        "currency": "USD"
+      },
+      "warehouses": [
+        "Coro"
+      ]
+    }
+  ],
+  "budget": {
+    "amount": 3865,
+    "currency": "USD"
+  },
+  "advertencias": [],
+  "mensaje": "Presupuesto generado con stock local de Coro y Punto Fijo."
+}

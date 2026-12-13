@@ -1,0 +1,5 @@
+{
+  "message": "Recurso no encontrado",
+  "code": "NOT_FOUND",
+  "path": "/api/ruta-inexistente"
+}

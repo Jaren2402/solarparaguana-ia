@@ -1,0 +1,54 @@
+{
+  "herramienta": "consultar_stock",
+  "resultado": [
+    {
+      "_id": "6b1dfcd38d9fee209589df39",
+      "sku": "PAN-JINKO-550-CORO",
+      "__v": 0,
+      "brand": "Jinko Solar",
+      "capacity": {
+        "value": 550,
+        "unit": "Wp"
+      },
+      "category": "panel",
+      "createdAt": "2026-12-13T02:02:59.560Z",
+      "model": "Tiger Neo N-Type 550 W",
+      "nominalVoltageV": 41.5,
+      "price": {
+        "amount": 165,
+        "currency": "USD"
+      },
+      "status": true,
+      "stock": {
+        "warehouse": "Coro",
+        "available": 120
+      },
+      "updatedAt": "2026-12-13T02:02:59.560Z"
+    },
+    {
+      "_id": "6b1dfcd38d9fee209589df3a",
+      "sku": "PAN-JINKO-550-PFJ",
+      "__v": 0,
+      "brand": "Jinko Solar",
+      "capacity": {
+        "value": 550,
+        "unit": "Wp"
+      },
+      "category": "panel",
+      "createdAt": "2026-12-13T02:02:59.560Z",
+      "model": "Tiger Neo N-Type 550 W",
+      "nominalVoltageV": 41.5,
+      "price": {
+        "amount": 168,
+        "currency": "USD"
+      },
+      "status": true,
+      "stock": {
+        "warehouse": "Punto Fijo",
+        "available": 86
+      },
+      "updatedAt": "2026-12-13T02:02:59.560Z"
+    }
+  ],
+  "mensajeTelegram": "Hay 2 referencias disponibles en los almacenes locales."
+}

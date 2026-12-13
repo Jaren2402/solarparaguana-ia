@@ -1,0 +1,28 @@
+{
+  "id": "ocr_1d7ce40f",
+  "estado": "pendiente_confirmacion",
+  "imagenUrl": "/uploads/images/ocr_1d7ce40f.png",
+  "umbralConfianza": 0.85,
+  "campos": [
+    {
+      "campo": "potenciaW",
+      "valor": 150,
+      "confianza": 0.88,
+      "requiereRevision": false
+    },
+    {
+      "campo": "horasDia",
+      "valor": 24,
+      "confianza": 0.88,
+      "requiereRevision": false
+    },
+    {
+      "campo": "voltajeV",
+      "valor": 120,
+      "confianza": 0.88,
+      "requiereRevision": false
+    }
+  ],
+  "creadoEn": "2026-12-13T02:06:40.365Z",
+  "sugerencia": "Revise los campos extraidos, corrija los que estan marcados y confirme antes de calcular."
+}

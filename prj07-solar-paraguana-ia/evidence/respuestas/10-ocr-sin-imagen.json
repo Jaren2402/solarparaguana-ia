@@ -1,0 +1,5 @@
+{
+  "message": "No recibimos la imagen de la etiqueta o factura.",
+  "code": "ARCHIVO_REQUERIDO",
+  "suggestion": "Envie la imagen en el campo 'imagen' con multipart/form-dia."
+}

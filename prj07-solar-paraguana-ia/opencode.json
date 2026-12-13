@@ -1,0 +1,60 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md",
+    "MEMORY.md",
+    "memory/backend.md",
+    "memory/frontend.md",
+    "memory/mobile.md",
+    "infra-docs/00-global/ARQUITECTURA.md",
+    "infra-docs/00-global/MODELO-DATOS.md"
+  ],
+  "plugins": [
+    "./.opencode/plugins/project-guard.ts"
+  ],
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@upstash/context7-mcp"
+      ],
+      "enabled": true
+    },
+    "mongodb-local": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "mongodb-mcp-server",
+        "--connectionString",
+        "mongodb://localhost:27017/db_prj07_solar_paraguana"
+      ],
+      "enabled": false
+    }
+  },
+  "permission": {
+    "bash": {
+      "rm -rf*": "ask",
+      "git commit*": "ask",
+      "git push*": "ask"
+    },
+    "edit": {
+      ".env": "deny",
+      "**/.env": "deny",
+      "*.jks": "deny"
+    }
+  },
+  "agent": {
+    "auditor-proyecto": {
+      "description": "Audita estructura, schemas, Zod, status y timestamps de Solar Paraguaná IA.",
+      "mode": "subagent",
+      "tools": {
+        "write": false,
+        "edit": false,
+        "bash": false
+      }
+    }
+  }
+}
